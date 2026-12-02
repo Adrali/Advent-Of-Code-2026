@@ -1,3 +1,4 @@
 **/input.txt
 **/*.exe
 **/*.exe.pdb
+**/target/**
