@@ -42,12 +42,7 @@ fn get_max_distance_after_reorganisation(char_place: HashMap<char, u64>, input: 
         HashMap::from([('r', 0), ('o', 0), ('y', 0), ('g', 0), ('b', 0), ('v', 0)]);
 
     for c in input.chars() {
-        match char_place.get(&c) {
-            Some(new_place) => {
-                occurences.entry(c).and_modify(|e| *e += 1).or_insert(1);
-            }
-            None => println!("Char not found"),
-        }
+        occurences.entry(c).and_modify(|e| *e += 1).or_insert(1);
     }
     for (_c, occurence) in occurences.iter() {
         total_distance += occurence * range_distance;
