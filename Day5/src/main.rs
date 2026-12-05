@@ -16,23 +16,22 @@ fn main() -> Result<(), Box<dyn Error>> {
     file.read_to_string(&mut instructions)?;
     let part_1_result = part_1(&instructions);
     println!("Part 1 Result: {}", part_1_result);
+    let part_2_result = part_2(&instructions);
+    println!("Part 2 Result: {}", part_2_result);
     Ok(())
 }
 
-fn part_1(instructions: &str) -> i32 {
-    let mut results_found: HashSet<i32> = HashSet::new();
-
+fn part_1(instructions: &str) -> u64 {
+    let mut results_found: HashSet<u64> = HashSet::new();
     let instructions: Vec<&str> = instructions.split(' ').map(|s| s.trim()).collect();
-    println!("Instructions: {:?}", instructions);
     execute_instructions(0, &instructions, &mut results_found, 3);
-
-    results_found.iter().sum::<i32>()
+    results_found.iter().sum::<u64>()
 }
 
 fn execute_instructions(
-    current_value: i32,
+    current_value: u64,
     instructions: &[&str],
-    results_found: &mut HashSet<i32>,
+    results_found: &mut HashSet<u64>,
     instruction_before_set_result: usize,
 ) -> () {
     if instruction_before_set_result > 0 {
@@ -50,14 +49,34 @@ fn execute_instructions(
         }
     }
 }
+fn part_2(instructions: &str) -> u64 {
+    let mut results_found: HashSet<u64> = HashSet::new();
+    let instructions: Vec<&str> = instructions.split(' ').map(|s| s.trim()).collect();
+    println!("Instructions: {:?}", instructions);
+    execute_instructions_part_2(0, &instructions, &mut results_found);
 
-fn apply_operation(current_value: i32, operation: &str) -> i32 {
+    results_found.iter().sum::<u64>()
+}
+fn execute_instructions_part_2(
+    current_value: u64,
+    instructions: &[&str],
+    results_found: &mut HashSet<u64>,
+) -> () {
+    for instruction in instructions {
+        let new_value = apply_operation(current_value, instruction);
+        if new_value != 0 && new_value < 10000 && !results_found.contains(&new_value) {
+            results_found.insert(new_value);
+            execute_instructions_part_2(new_value, instructions, results_found);
+        }
+    }
+}
+fn apply_operation(current_value: u64, operation: &str) -> u64 {
     if let Some(add) = is_add(operation) {
-        current_value * 10 + add as i32
+        current_value * 10 + add
     } else if let Some(multiply) = is_multiply(operation) {
-        current_value * multiply as i32
+        current_value * multiply
     } else if let Some(divide) = is_divide(operation) {
-        current_value / divide as i32
+        current_value / divide
     } else if let Some((source, target)) = is_a_to_b(operation) {
         current_value
             .to_string()
@@ -73,29 +92,29 @@ fn apply_operation(current_value: i32, operation: &str) -> i32 {
     }
 }
 
-fn is_a_to_b(texte: &str) -> Option<(u8, u8)> {
+fn is_a_to_b(texte: &str) -> Option<(u64, u64)> {
     let regex = Regex::new(r"^\[([0-9])->([0-9])\]$").expect("regex valide");
     let captures = regex.captures(texte)?;
     Some((captures[1].parse().ok()?, captures[2].parse().ok()?))
 }
-fn is_add(texte: &str) -> Option<u8> {
+fn is_add(texte: &str) -> Option<u64> {
     let regex = Regex::new(r"^\[([0-9])\]$").expect("regex valide");
     let captures = regex.captures(texte)?;
     Some(captures[1].parse().ok()?)
 }
 
-fn is_multiply(texte: &str) -> Option<u8> {
+fn is_multiply(texte: &str) -> Option<u64> {
     let regex = Regex::new(r"^\[\*([0-9])\]$").expect("regex valide");
     let captures = regex.captures(texte)?;
     Some(captures[1].parse().ok()?)
 }
-fn is_divide(texte: &str) -> Option<u8> {
+fn is_divide(texte: &str) -> Option<u64> {
     let regex = Regex::new(r"^\[\/([0-9])\]$").expect("regex valide");
     let captures = regex.captures(texte)?;
     Some(captures[1].parse().ok()?)
 }
 
-fn transform_to_octal(value: i32) -> i32 {
+fn transform_to_octal(value: u64) -> u64 {
     format!("{value:o}").parse().unwrap_or(0)
 }
 
@@ -104,10 +123,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn sample_instructions_return_4268() {
+    fn sample_instructions_return_4268_part_1() {
         let result = part_1("[9] [*9] [/2] [1->9] [oct] [bksp]");
 
         assert_eq!(result, 4268);
+    }
+
+    #[test]
+    fn sample_instructions_return_35332647_part_2() {
+        let result = part_2("[9] [*9] [/2] [1->9] [oct] [bksp]");
+
+        assert_eq!(result, 35332647);
     }
 
     #[test]
